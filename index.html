@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A U R U M  —  The Photography Exhibition</title>
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Premium CSS Reset & Variables */
+    :root {
+      --bg-color: #080808;
+      --surface-color: rgba(20, 20, 20, 0.6);
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --accent-color: #c5a880;
+      --accent-hover: #e0caaa;
+      --text-main: #f3f3f3;
+      --text-muted: #8e8e8e;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --transition-slow: 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+      --transition-medium: 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+      --transition-fast: 0.2s ease;
+      --blur-bg: blur(25px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Ambient Background Glow (Dynamic Glassmorphic Texture) */
+    .ambient-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .ambient-image {
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 120%;
+      height: 120%;
+      object-fit: cover;
+      filter: blur(80px) brightness(0.18) saturate(0.8);
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .ambient-image.active {
+      opacity: 1;
+    }
+
+    /* Noise Texture Overlay */
+    .noise-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      opacity: 0.02;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom Premium Cursor */
+    .custom-cursor {
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+      position: fixed;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 9999;
+      transition: width var(--transition-fast), height var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      mix-blend-mode: difference;
+    }
+
+    .custom-cursor-dot {
+      width: 4px;
+      height: 4px;
+      background-color: #fff;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    /* Custom Cursor States */
+    body.hovering-slide .custom-cursor {
+      width: 44px;
+      height: 44px;
+      border-color: var(--accent-color);
+      background-color: rgba(197, 168, 128, 0.05);
+    }
+    
+    body.hovering-interactive .custom-cursor {
+      width: 32px;
+      height: 32px;
+      border-color: var(--accent-color);
+      background-color: rgba(197, 168, 128, 0.1);
+    }
+
+    /* Global Typography styles */
+    .uppercase-tracking {
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* Main Container Grid */
+    .app-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      z-index: 3;
+      display: grid;
+      grid-template-rows: 90px 1fr 100px;
+      grid-template-columns: 1fr;
+    }
+
+    /* Premium Header */
+    header {
+      padding: 0 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--surface-border);
+      background: linear-gradient(to bottom, rgba(8, 8, 8, 0.8), rgba(8, 8, 8, 0));
+      backdrop-filter: blur(5px);
+      z-index: 10;
+    }
+
+    .brand-logo {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 300;
+      transition: color var(--transition-medium);
+    }
+
+    .brand-logo:hover {
+      color: var(--accent-color);
+    }
+
+    .brand-logo span {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--accent-color);
+      vertical-align: super;
+      margin-left: 5px;
+    }
+
+    .exhibition-meta {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .meta-label {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .meta-val {
+      font-size: 11px;
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    /* Slideshow Presentation Area */
+    .slideshow-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 80px;
+    }
+
+    /* Main Matte frame simulating luxury physical framing */
+    .matte-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1200px;
+      max-height: 720px;
+      background-color: #0b0b0d;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.8), 0 0 100px rgba(197, 168, 128, 0.03);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: max-width var(--transition-slow), max-height var(--transition-slow), border-radius var(--transition-slow);
+    }
+
+    /* Cover mode toggle state */
+    .matte-frame.fill-screen {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      border-color: transparent;
+    }
+
+    /* Slides container */
+    .slide-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-slow), visibility var(--transition-slow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide-wrapper.active {
+      opacity: 1;
+      visibility: visible;
+      z-index: 5;
+    }
+
+    /* The Image tag */
+    .slide-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* default Fit screen mode */
+      transition: transform 8s cubic-bezier(0.1, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+
+    /* When slide active, run the delicate Ken Burns expansion */
+    .slide-wrapper.active .slide-image {
+      transform: scale(1.045);
+    }
+
+    /* If layout is fill (cover) */
+    .matte-frame.fill-screen .slide-image {
+      object-fit: cover;
+    }
+
+    /* Side Navigation Arrows (Minimal Glassmorphism) */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: rgba(10, 10, 10, 0.4);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      z-index: 15;
+      transition: all var(--transition-medium);
+    }
+
+    .nav-arrow:hover {
+      background-color: rgba(255, 255, 255, 0.95);
+      color: #000;
+      border-color: #fff;
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    .nav-arrow-left {
+      left: 20px;
+    }
+
+    .nav-arrow-right {
+      right: 20px;
+    }
+
+    .nav-arrow svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Premium Caption Overlay Card */
+    .caption-card {
+      position: absolute;
+      bottom: 30px;
+      left: 30px;
+      background-color: rgba(11, 11, 13, 0.75);
+      border: 1px solid var(--surface-border);
+      border-radius: 3px;
+      backdrop-filter: var(--blur-bg);
+      padding: 24px 30px;
+      z-index: 20;
+      max-width: 420px;
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform var(--transition-medium), opacity var(--transition-medium);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    .caption-card.transitioning {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+
+    .caption-index {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--accent-color);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+      display: block;
+      font-style: italic;
+    }
+
+    .caption-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .caption-divider {
+      width: 30px;
+      height: 1px;
+      background-color: var(--accent-color);
+      margin: 15px 0;
+      opacity: 0.6;
+    }
+
+    .caption-desc {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Screen Aspect Ratio Toggle Button (Fit/Fill) */
+    .aspect-toggle {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      background-color: rgba(11, 11, 13, 0.75);
+      border: 1px solid var(--surface-border);
+      border-radius: 3px;
+      backdrop-filter: var(--blur-bg);
+      padding: 10px 16px;
+      z-index: 20;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all var(--transition-fast);
+    }
+
+    .aspect-toggle:hover {
+      border-color: var(--accent-color);
+      background-color: rgba(197, 168, 128, 0.1);
+    }
+
+    .aspect-icon {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--text-main);
+      position: relative;
+    }
+
+    .aspect-icon.fit::before {
+      content: '';
+      position: absolute;
+      top: 2px; right: 2px; bottom: 2px; left: 2px;
+      border: 1px dashed var(--accent-color);
+    }
+
+    .aspect-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* Bottom Control Bar */
+    footer {
+      padding: 0 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--surface-border);
+      background: linear-gradient(to top, rgba(8, 8, 8, 0.8), rgba(8, 8, 8, 0));
+      backdrop-filter: blur(5px);
+      z-index: 10;
+    }
+
+    /* Custom Autoplay Controls */
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .play-pause-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all var(--transition-medium);
+    }
+
+    .play-pause-btn:hover {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      background-color: rgba(197, 168, 128, 0.05);
+      transform: scale(1.05);
+    }
+
+    .play-pause-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* Autoplay Timeline Progress Bar */
+    .timeline-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 320px;
+    }
+
+    .timeline-time {
+      font-size: 10px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-muted);
+      width: 50px;
+    }
+
+    .timeline-track {
+      flex: 1;
+      height: 2px;
+      background-color: rgba(255, 255, 255, 0.1);
+      position: relative;
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .timeline-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-color);
+      transition: width 0.05s linear;
+    }
+
+    /* Thumbnail Drawer Grid Toggle Trigger */
+    .grid-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 3px;
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all var(--transition-medium);
+    }
+
+    .grid-trigger:hover {
+      border-color: var(--accent-color);
+      background-color: rgba(197, 168, 128, 0.05);
+    }
+
+    .grid-trigger-icon {
+      display: grid;
+      grid-template-columns: repeat(3, 4px);
+      gap: 2px;
+    }
+
+    .grid-trigger-icon span {
+      width: 4px;
+      height: 4px;
+      background-color: currentColor;
+      border-radius: 1px;
+      transition: background-color var(--transition-fast);
+    }
+
+    .grid-trigger:hover .grid-trigger-icon span {
+      background-color: var(--accent-color);
+    }
+
+    /* Sliding Drawer Overlay Panel */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(4, 4, 5, 0.85);
+      backdrop-filter: blur(15px);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-medium), visibility var(--transition-medium);
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer-panel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 70%;
+      background-color: #0b0b0d;
+      border-top: 1px solid var(--surface-border);
+      box-shadow: 0 -30px 100px rgba(0, 0, 0, 0.9);
+      display: grid;
+      grid-template-rows: 80px 1fr;
+      transform: translateY(100%);
+      transition: transform var(--transition-medium);
+    }
+
+    .drawer-overlay.open .drawer-panel {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      padding: 0 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      letter-spacing: 0.15em;
+      font-weight: 300;
+      text-transform: uppercase;
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all var(--transition-medium);
+    }
+
+    .drawer-close:hover {
+      color: var(--text-main);
+      border-color: #fff;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .drawer-close svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Grid layout of thumbnails */
+    .drawer-grid-container {
+      overflow-y: auto;
+      padding: 40px 50px;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom elegant scrollbar for thumbnail drawer */
+    .drawer-grid-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-grid-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .drawer-grid-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+    .drawer-grid-container::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-color);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 24px;
+    }
+
+    .thumb-item {
+      position: relative;
+      aspect-ratio: 3/2;
+      background-color: #121215;
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      transition: all var(--transition-medium);
+    }
+
+    .thumb-item::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      transition: opacity var(--transition-fast);
+      z-index: 1;
+    }
+
+    .thumb-item:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+
+    .thumb-item:hover::after {
+      opacity: 0;
+    }
+
+    .thumb-item.active {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 15px rgba(197, 168, 128, 0.2);
+    }
+
+    .thumb-item.active::after {
+      opacity: 0;
+    }
+
+    .thumb-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-slow);
+    }
+
+    .thumb-item:hover .thumb-image {
+      transform: scale(1.08);
+    }
+
+    .thumb-number {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.7);
+      z-index: 2;
+      pointer-events: none;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .thumb-label {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      background-color: rgba(0,0,0,0.6);
+      padding: 3px 6px;
+      border-radius: 2px;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      z-index: 2;
+    }
+
+    .thumb-item:hover .thumb-label {
+      opacity: 1;
+    }
+
+    /* Keyboard Shortcuts Help Indicator */
+    .shortcuts-help {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .shortcut-key {
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+    }
+
+    /* Exhibition Statement Overlay (Luxury Detail) */
+    .statement-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color var(--transition-fast);
+    }
+    
+    .statement-btn:hover {
+      color: var(--accent-color);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(4, 4, 5, 0.92);
+      backdrop-filter: blur(20px);
+      z-index: 300;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-medium), visibility var(--transition-medium);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      max-width: 600px;
+      padding: 60px;
+      text-align: center;
+      border: 1px solid var(--surface-border);
+      background-color: #0b0b0d;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+      color: var(--accent-color);
+    }
+
+    .modal-body {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.8;
+      font-style: italic;
+      color: #dfdfdf;
+      margin-bottom: 40px;
+    }
+
+    .modal-signature {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+    }
+
+    .modal-close:hover {
+      color: var(--text-main);
+    }
+
+    .modal-close svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+
+    /* Custom Responsive Styles */
+    @media (max-width: 1024px) {
+      header {
+        padding: 0 30px;
+      }
+      footer {
+        padding: 0 30px;
+      }
+      .slideshow-viewport {
+        padding: 20px 40px;
+      }
+      .timeline-container {
+        width: 200px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-container {
+        grid-template-rows: 70px 1fr 80px;
+      }
+      header {
+        padding: 0 20px;
+      }
+      footer {
+        padding: 0 20px;
+      }
+      .brand-logo {
+        font-size: 18px;
+      }
+      .exhibition-meta {
+        display: none;
+      }
+      .nav-arrow {
+        width: 44px;
+        height: 44px;
+      }
+      .nav-arrow-left {
+        left: 10px;
+      }
+      .nav-arrow-right {
+        right: 10px;
+      }
+      .slideshow-viewport {
+        padding: 10px 15px;
+      }
+      .caption-card {
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        max-width: none;
+        padding: 16px 20px;
+      }
+      .caption-title {
+        font-size: 20px;
+      }
+      .caption-desc {
+        display: none;
+      }
+      .caption-divider {
+        margin: 10px 0;
+      }
+      .aspect-toggle {
+        display: none; /* Hide on small screens to simplify UI */
+      }
+      .timeline-container {
+        display: none; /* Hide progress slider on mobile */
+      }
+      .shortcuts-help {
+        display: none;
+      }
+      .drawer-panel {
+        height: 85%;
+      }
+      .drawer-header {
+        padding: 0 20px;
+      }
+      .drawer-grid-container {
+        padding: 20px;
+      }
+      .drawer-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 15px;
+      }
+      /* Disable custom cursor on touch devices */
+      .custom-cursor {
+        display: none !important;
+      }
+      body {
+        cursor: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cinematic Mouse Cursor -->
+  <div class="custom-cursor" id="customCursor">
+    <div class="custom-cursor-dot"></div>
+  </div>
+
+  <!-- Ambient Blurred Background -->
+  <div class="ambient-bg" id="ambientBg"></div>
+
+  <!-- Noise Grain Overlay -->
+  <div class="noise-overlay"></div>
+
+  <!-- Application Main Shell -->
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header>
+      <h1 style="font-size: inherit; font-weight: inherit; margin: 0; line-height: 1; display: inline-flex; align-items: center;">
+        <a href="#" class="brand-logo" id="logoLink">AURUM<span>&reg;</span></a>
+      </h1>
+      <button class="statement-btn" id="statementBtn">Statement</button>
+      <div class="exhibition-meta">
+        <div class="meta-item">
+          <span class="meta-label">EXHIBITION</span>
+          <span class="meta-val">SILENT ECHOES</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">CURATOR</span>
+          <span class="meta-val">A. V. VERSE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Viewport containing Slides and Frame -->
+    <main class="slideshow-viewport" id="viewport">
+      
+      <!-- Previous Slide Arrow -->
+      <button class="nav-arrow nav-arrow-left" id="prevBtn" aria-label="Previous image">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <!-- The Gallery Matte Frame -->
+      <div class="matte-frame" id="matteFrame">
+        <!-- Images will be injected here dynamically for peak performance -->
+        <div id="slidesContainer" style="width:100%; height:100%; position:relative;"></div>
+      </div>
+
+      <!-- Next Slide Arrow -->
+      <button class="nav-arrow nav-arrow-right" id="nextBtn" aria-label="Next image">
+        <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <!-- Caption Overlay Card -->
+      <div class="caption-card" id="captionCard">
+        <span class="caption-index" id="captionIndex">01 / 43</span>
+        <h2 class="caption-title" id="captionTitle">Plate I</h2>
+      </div>
+
+      <!-- Aspect Toggle (Fit/Fill) -->
+      <button class="aspect-toggle" id="aspectToggle" title="Toggle Fit/Fill Screen">
+        <div class="aspect-icon fit" id="aspectIcon"></div>
+        <span class="aspect-label" id="aspectLabel">Fit Screen</span>
+      </button>
+
+    </main>
+
+    <!-- Footer Controls -->
+    <footer>
+      <!-- Play/Pause & Autoplay Timeline -->
+      <div class="player-controls">
+        <button class="play-pause-btn" id="playPauseBtn" aria-label="Play/Pause slide show">
+          <!-- Pause Icon (Default) -->
+          <svg id="pauseIcon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <!-- Play Icon (Hidden initially) -->
+          <svg id="playIcon" viewBox="0 0 24 24" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="timeline-container">
+          <span class="timeline-time" id="timelineTime">0.0s</span>
+          <div class="timeline-track">
+            <div class="timeline-fill" id="timelineFill"></div>
+          </div>
+          <span class="timeline-time">6.0s</span>
+        </div>
+      </div>
+
+      <!-- Center helper on keyboard shortcuts -->
+      <div class="shortcuts-help">
+        <span>Press <span class="shortcut-key">Space</span> to Play/Pause</span>
+        <span>•</span>
+        <span>Arrows <span class="shortcut-key">←</span> <span class="shortcut-key">→</span> to navigate</span>
+      </div>
+
+      <!-- Drawer trigger -->
+      <button class="grid-trigger" id="gridTrigger">
+        <div class="grid-trigger-icon">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <span class="uppercase-tracking" style="font-size: 10px;">Exhibition Index</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Bottom Drawer Overlay Panel -->
+  <div class="drawer-overlay" id="drawerOverlay">
+    <div class="drawer-panel" id="drawerPanel">
+      <div class="drawer-header">
+        <h3 class="drawer-title">Silent Echoes — Catalogue</h3>
+        <button class="drawer-close" id="drawerClose" aria-label="Close catalogue">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="drawer-grid-container">
+        <div class="drawer-grid" id="drawerGrid">
+          <!-- Thumbnails will be injected here dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Curator Statement Modal (Luxury Accent) -->
+  <div class="modal-overlay" id="statementModal">
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <h2 class="modal-title">Curator's Note</h2>
+      <div class="modal-body">
+        "In the silence of capturing a moment, we do not merely record light—we arrest time itself. This exhibition, 'Silent Echoes', represents a meticulous sequence of visual landscapes, captured across a decade of solitary expeditions. Each frame holds a fragment of a conversation between structural presence and natural decay. We invite you to linger, pause, and listen to the stillness within."
+      </div>
+      <div class="modal-signature">
+        — A. V. Verse, Curatorial Director
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------------------------------
+    // Configuration & State
+    // ----------------------------------------------------
+    const TOTAL_IMAGES = 43;
+    const AUTOPLAY_DURATION = 6000; // 6 seconds per slide
+    
+    // Luxury custom photography titles & technical subtitles
+    const photoMetadata = [
+      { title: "Solitude in Amber" },
+      { title: "Whispers of the Horizon" },
+      { title: "Pastures" },
+      { title: "Sun Kissed" },
+      { title: "Vanishing Point" },
+      { title: "The Weight of Time" },
+      { title: "Luminescence" },
+      { title: "Chiaroscuro I" },
+      { title: "God sees You" },
+      { title: "Fire & Peace" },
+      { title: "New Beginnings" },
+      { title: "Structures of Solace" },
+      { title: "Transient Reflections" },
+      { title: "My Love" },
+      { title: "New Growth" },
+      { title: "Life in Pink" },
+      { title: "Dusk Silhouette" },
+      { title: "Tectonic Lines" },
+      { title: "Friends Lost and Found" },
+      { title: "Single Burst" },
+      { title: "Vermilion" },
+      { title: "Artemis" },
+      { title: "Vulva" },
+      { title: "Resonance" },
+      { title: "Golden" },
+      { title: "Apna India" },
+      { title: "One Chance" },
+      { title: "All Red" },
+      { title: "First Flush" },
+      { title: "Pray" },
+      { title: "Morning Gold" },
+      { title: "Green Carpet" },
+      { title: "First Painting" },
+      { title: "The Narnia" },
+      { title: "The Ascent" },
+      { title: "Focal Point" },
+      { title: "All Yellow" },
+      { title: "The Vagina" },
+      { title: "The Pubis" },
+      { title: "The Fern" },
+      { title: "Human Touch" },
+      { title: "Zombies Descent" },
+      { title: "Grey" }
+    ];
+
+    let currentSlide = 0;
+    let isPlaying = true;
+    let isHoveringViewport = false;
+    let isManualPause = false; // permanent pause from manual play/pause toggle
+    let fillMode = false; // false = Fit, true = Fill/Cover
+    let lastFrameTime = 0;
+    let accumulatedTime = 0; // ms accumulated towards the next slide change
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    // Custom cursor physics
+    let cursorX = 0;
+    let cursorY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    const cursorSpeed = 0.15; // interpolation coefficient (spring effect)
+
+    // ----------------------------------------------------
+    // DOM Elements
+    // ----------------------------------------------------
+    const viewport = document.getElementById('viewport');
+    const matteFrame = document.getElementById('matteFrame');
+    const slidesContainer = document.getElementById('slidesContainer');
+    const ambientBg = document.getElementById('ambientBg');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    const captionCard = document.getElementById('captionCard');
+    const captionIndex = document.getElementById('captionIndex');
+    const captionTitle = document.getElementById('captionTitle');
+    
+    const aspectToggle = document.getElementById('aspectToggle');
+    const aspectIcon = document.getElementById('aspectIcon');
+    const aspectLabel = document.getElementById('aspectLabel');
+    
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const timelineFill = document.getElementById('timelineFill');
+    const timelineTime = document.getElementById('timelineTime');
+    
+    const gridTrigger = document.getElementById('gridTrigger');
+    const drawerOverlay = document.getElementById('drawerOverlay');
+    const drawerPanel = document.getElementById('drawerPanel');
+    const drawerClose = document.getElementById('drawerClose');
+    const drawerGrid = document.getElementById('drawerGrid');
+
+    const statementBtn = document.getElementById('statementBtn');
+    const statementModal = document.getElementById('statementModal');
+    const modalClose = document.getElementById('modalClose');
+
+    const customCursor = document.getElementById('customCursor');
+
+    // ----------------------------------------------------
+    // Initialization & Setup
+    // ----------------------------------------------------
+    function init() {
+      // 1. Injects active slide structure into viewport
+      // We load them as slide containers containing image tags.
+      // To prevent massive load delays, we pre-compile the wrapper structure,
+      // but only set the actual src attribute for neighboring slides (preload window).
+      for (let i = 0; i < TOTAL_IMAGES; i++) {
+        // Slide item
+        const slide = document.createElement('div');
+        slide.className = `slide-wrapper ${i === 0 ? 'active' : ''}`;
+        slide.id = `slide-${i}`;
+        
+        const img = document.createElement('img');
+        img.className = 'slide-image';
+        img.alt = photoMetadata[i]?.title || `Photograph ${i + 1}`;
+        // Load the first couple of images immediately
+        if (i <= 2 || i === TOTAL_IMAGES - 1) {
+          img.src = `${i + 1}.jpeg`;
+        } else {
+          img.dataset.src = `${i + 1}.jpeg`; // Lazy loaded
+        }
+        
+        slide.appendChild(img);
+        slidesContainer.appendChild(slide);
+
+        // 2. Ambient Background elements
+        const ambImg = document.createElement('img');
+        ambImg.className = `ambient-image ${i === 0 ? 'active' : ''}`;
+        ambImg.id = `ambient-${i}`;
+        if (i <= 2 || i === TOTAL_IMAGES - 1) {
+          ambImg.src = `${i + 1}.jpeg`;
+        } else {
+          ambImg.dataset.src = `${i + 1}.jpeg`;
+        }
+        ambientBg.appendChild(ambImg);
+
+        // 3. Catalogue Thumbnails
+        const thumb = document.createElement('div');
+        thumb.className = `thumb-item ${i === 0 ? 'active' : ''}`;
+        thumb.id = `thumb-${i}`;
+        thumb.addEventListener('click', () => {
+          goToSlide(i);
+          closeDrawer();
+        });
+
+        const thumbImg = document.createElement('img');
+        thumbImg.className = 'thumb-image';
+        thumbImg.loading = 'lazy'; // utilize browser lazy loading
+        thumbImg.src = `${i + 1}.jpeg`; // browser handles loading on demand in drawer
+        
+        const thumbNum = document.createElement('span');
+        thumbNum.className = 'thumb-number';
+        thumbNum.textContent = String(i + 1).padStart(2, '0');
+
+        const thumbLabel = document.createElement('span');
+        thumbLabel.className = 'thumb-label';
+        thumbLabel.textContent = photoMetadata[i]?.title || `Plate ${i + 1}`;
+
+        thumb.appendChild(thumbImg);
+        thumb.appendChild(thumbNum);
+        thumb.appendChild(thumbLabel);
+        drawerGrid.appendChild(thumb);
+      }
+
+      // Update captions for the first photo
+      updateCaptions(0);
+
+      // Start custom cursor tracking loop (only on non-touch devices)
+      if (window.innerWidth > 768) {
+        requestAnimationFrame(cursorAnimationLoop);
+      } else {
+        customCursor.style.display = 'none';
+      }
+
+      // Start Autoplay Engine Loop
+      lastFrameTime = performance.now();
+      requestAnimationFrame(autoplayEngineLoop);
+
+      setupEventListeners();
+    }
+
+    // ----------------------------------------------------
+    // Autoplay Engine (Precise 60fps timer)
+    // ----------------------------------------------------
+    function autoplayEngineLoop(timestamp) {
+      const delta = timestamp - lastFrameTime;
+      lastFrameTime = timestamp;
+
+      // Determine if carousel should actively tick down time
+      // Conditions to pause ticking:
+      // 1. Manually paused (via toggle button)
+      // 2. Hovering over viewport (unless overridden by preference)
+      // 3. Statement modal is open, or drawer overlay is open
+      const isPaused = !isPlaying || isHoveringViewport || isManualPause || 
+                       drawerOverlay.classList.contains('open') || 
+                       statementModal.classList.contains('open');
+
+      if (!isPaused) {
+        accumulatedTime += delta;
+        if (accumulatedTime >= AUTOPLAY_DURATION) {
+          accumulatedTime = 0;
+          nextSlide();
+        }
+      }
+
+      // Update Autoplay UI
+      updateAutoplayUI();
+
+      requestAnimationFrame(autoplayEngineLoop);
+    }
+
+    function updateAutoplayUI() {
+      const percentage = Math.min((accumulatedTime / AUTOPLAY_DURATION) * 100, 100);
+      timelineFill.style.width = `${percentage}%`;
+      timelineTime.textContent = `${(accumulatedTime / 1000).toFixed(1)}s`;
+    }
+
+    // ----------------------------------------------------
+    // Slide Navigation Logic
+    // ----------------------------------------------------
+    function goToSlide(index) {
+      if (index === currentSlide) return;
+
+      // Reset timer progress
+      accumulatedTime = 0;
+
+      // Boundary safety
+      const nextIndex = (index + TOTAL_IMAGES) % TOTAL_IMAGES;
+
+      // Preload current, next, and previous images if not yet loaded
+      preloadImage(nextIndex);
+      preloadImage((nextIndex + 1) % TOTAL_IMAGES);
+      preloadImage((nextIndex - 1 + TOTAL_IMAGES) % TOTAL_IMAGES);
+
+      // Animate caption transition (fade down, change text, fade up)
+      captionCard.classList.add('transitioning');
+
+      setTimeout(() => {
+        // Toggle slide active classes
+        document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+        document.getElementById(`slide-${nextIndex}`).classList.add('active');
+
+        // Toggle ambient background classes
+        document.getElementById(`ambient-${currentSlide}`).classList.remove('active');
+        document.getElementById(`ambient-${nextIndex}`).classList.add('active');
+
+        // Update active thumbnail classes
+        document.getElementById(`thumb-${currentSlide}`).classList.remove('active');
+        const activeThumb = document.getElementById(`thumb-${nextIndex}`);
+        activeThumb.classList.add('active');
+        
+        // Auto scroll drawer container to keep active thumbnail visible if drawer is open
+        if (drawerOverlay.classList.contains('open')) {
+          activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Update current state
+        currentSlide = nextIndex;
+
+        // Populate captions
+        updateCaptions(currentSlide);
+
+        // Fade captions back in
+        captionCard.classList.remove('transitioning');
+      }, 350); // matches CSS transitions nicely
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function preloadImage(index) {
+      const slide = document.getElementById(`slide-${index}`);
+      if (!slide) return;
+      const img = slide.querySelector('.slide-image');
+      if (img && img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute('data-src');
+      }
+
+      // Preload ambient background image matching this index
+      const ambImg = document.getElementById(`ambient-${index}`);
+      if (ambImg && ambImg.dataset.src) {
+        ambImg.src = ambImg.dataset.src;
+        ambImg.removeAttribute('data-src');
+      }
+    }
+
+    function updateCaptions(index) {
+      const data = photoMetadata[index] || { title: `Plate ${index + 1}` };
+      captionIndex.textContent = `${String(index + 1).padStart(2, '0')} / ${String(TOTAL_IMAGES).padStart(2, '0')}`;
+      captionTitle.textContent = data.title;
+    }
+
+    // ----------------------------------------------------
+    // Autoplay Controls (Play / Pause toggle)
+    // ----------------------------------------------------
+    function togglePlayState() {
+      isPlaying = !isPlaying;
+      isManualPause = !isPlaying; // store permanent manual state
+      
+      if (isPlaying) {
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = 'block';
+      } else {
+        playIcon.style.display = 'block';
+        pauseIcon.style.display = 'none';
+      }
+    }
+
+    // ----------------------------------------------------
+    // Custom Cursor Interpolation
+    // ----------------------------------------------------
+    function cursorAnimationLoop() {
+      // Lerp custom cursor coordinates
+      cursorX += (targetX - cursorX) * cursorSpeed;
+      cursorY += (targetY - cursorY) * cursorSpeed;
+
+      customCursor.style.left = `${cursorX}px`;
+      customCursor.style.top = `${cursorY}px`;
+
+      requestAnimationFrame(cursorAnimationLoop);
+    }
+
+    // ----------------------------------------------------
+    // Panel Drawer and Modals
+    // ----------------------------------------------------
+    function openDrawer() {
+      drawerOverlay.classList.add('open');
+      document.body.classList.add('hovering-interactive');
+      // Scroll active thumbnail to viewport center
+      setTimeout(() => {
+        const activeThumb = document.getElementById(`thumb-${currentSlide}`);
+        if (activeThumb) {
+          activeThumb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 200);
+    }
+
+    function closeDrawer() {
+      drawerOverlay.classList.remove('open');
+      document.body.classList.remove('hovering-interactive');
+    }
+
+    function openStatement() {
+      statementModal.classList.add('open');
+    }
+
+    function closeStatement() {
+      statementModal.classList.remove('open');
+    }
+
+    // ----------------------------------------------------
+    // Touch Navigation (Swipes)
+    // ----------------------------------------------------
+    function handleTouchStart(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }
+
+    function handleTouchEnd(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipeGesture();
+    }
+
+    function handleSwipeGesture() {
+      const threshold = 50; // swipe delta threshold in pixels
+      if (touchEndX < touchStartX - threshold) {
+        nextSlide(); // swiped left -> next
+      }
+      if (touchEndX > touchStartX + threshold) {
+        prevSlide(); // swiped right -> prev
+      }
+    }
+
+    // ----------------------------------------------------
+    // Event Listeners
+    // ----------------------------------------------------
+    function setupEventListeners() {
+      // Nav buttons
+      prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+      nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+
+      // Core Slide click = play/pause toggle
+      viewport.addEventListener('click', (e) => {
+        // Prevent click events on buttons from triggering play/pause
+        if (e.target.closest('button') || e.target.closest('.aspect-toggle')) return;
+        togglePlayState();
+      });
+
+      // Play/Pause button
+      playPauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlayState();
+      });
+
+      // aspect Ratio toggle
+      aspectToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fillMode = !fillMode;
+        if (fillMode) {
+          matteFrame.classList.add('fill-screen');
+          aspectIcon.className = 'aspect-icon fill';
+          aspectLabel.textContent = 'Fill Screen';
+        } else {
+          matteFrame.classList.remove('fill-screen');
+          aspectIcon.className = 'aspect-icon fit';
+          aspectLabel.textContent = 'Fit Screen';
+        }
+      });
+
+      // Drawer interactions
+      gridTrigger.addEventListener('click', openDrawer);
+      drawerClose.addEventListener('click', closeDrawer);
+      drawerOverlay.addEventListener('click', (e) => {
+        if (e.target === drawerOverlay) closeDrawer();
+      });
+
+      // Statement Modal interactions
+      statementBtn.addEventListener('click', openStatement);
+      modalClose.addEventListener('click', closeStatement);
+      statementModal.addEventListener('click', (e) => {
+        if (e.target === statementModal) closeStatement();
+      });
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (drawerOverlay.classList.contains('open')) {
+          if (e.key === 'Escape') closeDrawer();
+          return;
+        }
+        if (statementModal.classList.contains('open')) {
+          if (e.key === 'Escape') closeStatement();
+          return;
+        }
+
+        if (e.key === ' ') {
+          e.preventDefault();
+          togglePlayState();
+        } else if (e.key === 'ArrowRight') {
+          nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+          prevSlide();
+        } else if (e.key === 'Escape') {
+          // If drawer is open, escape closes it
+          closeDrawer();
+        }
+      });
+
+      // Mouse Cursor Coordinates tracking
+      window.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      });
+
+      // Mouse Hover classes for custom cursor shapes
+      viewport.addEventListener('mouseenter', () => {
+        isHoveringViewport = true;
+        document.body.classList.add('hovering-slide');
+      });
+
+      viewport.addEventListener('mouseleave', () => {
+        isHoveringViewport = false;
+        document.body.classList.remove('hovering-slide');
+      });
+
+      // Buttons hovering interaction indicator
+      const interactiveElements = document.querySelectorAll('button, a, .thumb-item, .aspect-toggle');
+      interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          document.body.classList.add('hovering-interactive');
+        });
+        el.addEventListener('mouseleave', () => {
+          document.body.classList.remove('hovering-interactive');
+        });
+      });
+
+      // Touch events for mobile swiping
+      viewport.addEventListener('touchstart', handleTouchStart, { passive: true });
+      viewport.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+      // Window focus check (pause autoplay when tab inactive)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          isPlaying = false;
+        } else {
+          // Only resume if the user hadn't explicitly clicked pause themselves
+          if (!isManualPause) {
+            isPlaying = true;
+          }
+        }
+      });
+    }
+
+    // Run initializer when DOM is completely loaded
+    window.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>
